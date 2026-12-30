@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LearnLink – Digital Learning Resource Sharing Platform</title>
+<meta name="claude:search" content="LearnLink is a prototype website for sharing free study materials, linked to SDG 4 Quality Education. Visitors browse and filter notes, try demo downloads, share a resource and request missing material. Blue, white and light purple design.">
+<style>
+:root{--bg:#fff;--soft:#f1edfd;--card:#fff;--ink:#17204a;--mut:#535b7d;--blue:#2448c7;--on:#fff;--line:#d9d6f0;--ok:#17693d;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10142b;--soft:#1d1f42;--card:#181c39;--ink:#eef0ff;--mut:#b4b9da;--blue:#9db2ff;--on:#10142b;--line:#343861;--ok:#7ddba5;--bad:#ffaaa3;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10142b;--soft:#1d1f42;--card:#181c39;--ink:#eef0ff;--mut:#b4b9da;--blue:#9db2ff;--on:#10142b;--line:#343861;--ok:#7ddba5;--bad:#ffaaa3;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+header,main,footer{max-width:62rem;margin:auto;padding:1rem}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:center}
+.logo{font-size:1.4rem;font-weight:800;color:var(--blue);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:.25rem}
+nav a{padding:.4rem .8rem;border-radius:2rem;color:var(--ink);text-decoration:none}
+nav a[aria-current]{background:var(--soft);font-weight:700}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:.2em 0}
+.hero{background:var(--soft);border-radius:1.5rem;padding:2rem 1.5rem}
+.btn{display:inline-block;background:var(--blue);color:var(--on);border:2px solid var(--blue);border-radius:.7rem;padding:.55rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;margin:.3rem .3rem .3rem 0}
+.alt{background:transparent;color:var(--blue)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+.card h3{margin:.4rem 0}.tag{background:var(--soft);border-radius:2rem;padding:.15rem .7rem;font-size:.85rem}
+p{color:var(--mut)}
+label{display:block;font-weight:700;margin-top:.8rem}
+input,select,textarea{width:100%;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--ink)}
+.form{max-width:34rem}.err{color:var(--bad);font-size:.9rem;display:block}.ok{color:var(--ok);font-weight:700}
+[hidden]{display:none!important}
+#toast{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:var(--bg);text-align:center;padding:.8rem;padding-bottom:calc(.8rem + env(safe-area-inset-bottom,0px))}
+footer{font-size:.9rem;color:var(--mut)}
+</style></head><body>
+<header><a class="logo" href="#home">📘 LearnLink</a>
+<nav><a href="#home">Home</a><a href="#materials">Study materials</a><a href="#upload">Upload</a><a href="#request">Request</a></nav></header>
+<main>
+<section id="home">
+<div class="hero"><h1>Learn Together, Grow Together.</h1>
+<p>LearnLink helps students find and share free notes, study materials and learning documents, supporting SDG 4: Quality Education.</p>
+<a class="btn" href="#materials">Browse Materials</a><a class="btn alt" href="#upload">Share Resources</a></div>
+<h2>Featured study materials</h2><div class="grid" id="featured"></div>
+</section>
+<section id="materials" hidden>
+<h1>Study materials</h1>
+<label for="q">Search</label><input id="q" type="search" placeholder="Try “Python” or “grammar”">
+<div id="filters"></div><p id="count" role="status"></p><div class="grid" id="list"></div>
+<p id="none" hidden>No materials match. Try another word, or <a href="#request">request this material</a>.</p>
+</section>
+<section id="upload" hidden class="form">
+<h1>Upload materials</h1><p>Simulated: your file is not sent or stored. Only the card details are saved, in this browser.</p>
+<label for="ut">Resource title</label><input id="ut">
+<label for="us">Subject</label><select id="us"></select>
+<label for="ud">Description</label><textarea id="ud" rows="3"></textarea>
+<label for="uf">File (PDF, DOC, DOCX or PPTX, up to 10 MB)</label><input id="uf" type="file" accept=".pdf,.doc,.docx,.pptx">
+<button type="button" class="btn" id="ub">Submit resource</button><p id="um" role="status"></p>
+</section>
+<section id="request" hidden class="form">
+<h1>Request materials</h1><p>Simulated: requests are saved only in this browser and are not sent to anyone.</p>
+<label for="rs">Subject</label><select id="rs"></select>
+<label for="rt">Topic</label><input id="rt">
+<label for="rd">Description</label><textarea id="rd" rows="3"></textarea>
+<button type="button" class="btn" id="rb">Submit request</button><p id="rm" role="status"></p>
+<h2>Your requests</h2><p id="empty">No requests yet. Submit the form above to add one.</p><div id="reqs"></div>
+</section>
+</main>
+<footer>Academic prototype. Sample content; downloads, uploads and requests are simulated.</footer>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=i=>document.getElementById(i),subs=["Computer Science","Mathematics","Science","English"];
+const items=[["Python Basics Notes",0,"Variables, loops and functions with short examples."],["DBMS Normalisation Guide",0,"1NF to 3NF explained using a library database."],["Matrices Quick Revision",1,"Operations, determinants and solved practice sums."],["Probability Practice Set",1,"Twenty questions from simple to exam level."],["Photosynthesis Summary",2,"Light and dark reactions in one page."],["English Grammar Handbook",3,"Tenses, articles and common mistakes."]].map(a=>({t:a[0],s:subs[a[1]],d:a[2]}));
+let cat="All",timer,reqs=[];
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function card(m){const c=el("article","","card"),b=el("button","Download","btn alt");b.type="button";b.onclick=()=>{const t=$("toast");t.textContent="Demo only: “"+m.t+"” would download here. No file is saved.";t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3500)};const v=el("details","");v.append(el("summary","Preview"),el("p",m.f?"Attached file (name only): "+m.f:"Sample preview: "+m.t+" covers "+m.d));c.append(el("span",m.s,"tag"),el("h3",m.t),el("p",m.d),v,b);return c}
+function draw(){const q=$("q").value.trim().toLowerCase();const f=items.filter(m=>(cat=="All"||m.s==cat)&&(m.t+m.s+m.d).toLowerCase().includes(q));$("list").replaceChildren(...f.map(card));$("none").hidden=f.length>0;$("count").textContent=f.length+(f.length==1?" resource":" resources")+" shown";$("featured").replaceChildren(...[items[0],items[1],items[2]].map(card))}
+["All",...subs].forEach(s=>{const b=el("button",s,"btn"+(s=="All"?"":" alt"));b.type="button";b.onclick=()=>{cat=s;[...$("filters").children].forEach(x=>x.classList.toggle("alt",x!=b));draw()};$("filters").append(b)});
+["us","rs"].forEach(i=>$(i).append(new Option("Choose a subject",""),...subs.map(s=>new Option(s))));
+$("q").oninput=draw;
+function check(rules,msg){let good=true;rules.forEach(([id,test,text])=>{const f=$(id);f.parentNode.querySelector("#e"+id)?.remove();const bad=!test(f);f.setAttribute("aria-invalid",bad);if(bad){good=false;const s=el("span",text,"err");s.id="e"+id;f.after(s)}});if(!good){$(msg).textContent="Please fix the fields marked above.";$(msg).className="err"}return good}
+const filled=f=>f.value.trim()!="";
+function done(msg,text){$(msg).textContent=text;$(msg).className="ok"}
+$("ub").onclick=()=>{if(!check([["ut",filled,"Enter a title."],["us",filled,"Choose a subject."],["ud",filled,"Add a short description."],["uf",f=>f.files[0]&&/\.(pdf|docx?|pptx)$/i.test(f.files[0].name)&&f.files[0].size<=10485760,"Choose a PDF, DOC, DOCX or PPTX file up to 10 MB."]],"um"))return;const t=$("ut").value.trim();if(items.some(m=>m.t.toLowerCase()==t.toLowerCase())){$("um").textContent="A resource with this title already exists. Use a different title.";$("um").className="err";return}const n={t:t,s:$("us").value,d:$("ud").value.trim(),f:$("uf").files[0].name};items.push(n);const kept=save("ll_up",[...load("ll_up"),n]);draw();["ut","us","ud","uf"].forEach(i=>$(i).value="");done("um","Success! Your resource now appears in Study materials (simulated)."+(kept?"":" It could not be saved, so it will be lost on reload."))};
+$("rb").onclick=()=>{if(!check([["rs",filled,"Choose a subject."],["rt",filled,"Enter a topic."],["rd",filled,"Describe what you need."]],"rm"))return;reqs.unshift({s:$("rs").value,t:$("rt").value.trim(),d:$("rd").value.trim()});save("ll_rq",reqs);drawReqs();["rs","rt","rd"].forEach(i=>$(i).value="");done("rm","Request submitted (simulated).")};
+function route(){const p=["materials","upload","request"].includes(location.hash.slice(1))?location.hash.slice(1):"home";document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=p);document.querySelectorAll("nav a").forEach(a=>a.hash=="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
+function drawReqs(){$("reqs").replaceChildren(...reqs.map((r,i)=>{const c=el("div","","card"),x=el("button","Remove request","btn alt");x.type="button";x.onclick=()=>{reqs.splice(i,1);save("ll_rq",reqs);drawReqs();done("rm","Request removed.")};c.append(el("span",r.s,"tag"),el("h3",r.t),el("p",r.d),x);return c}));$("empty").hidden=reqs.length>0}
+items.push(...load("ll_up"));reqs=load("ll_rq");drawReqs();
+onhashchange=route;draw();route();
+</script></body></html>
